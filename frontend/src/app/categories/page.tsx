@@ -1,0 +1,4 @@
+import Link from "next/link";
+import { supabaseServer } from "@/lib/supabase/server";
+export const dynamic="force-dynamic";
+export default async function Categories(){let rows:{id:string;name:string;slug:string}[]=[];try{const db=await supabaseServer();const {data}=await db.from("categories").select("id,name,slug").eq("is_active",true).order("sort_order");rows=data??[]}catch{}return <main className="container py-12"><h1 className="mb-3 text-3xl font-semibold">التصنيفات</h1><p className="mb-8 text-neutral-500">تصفح المنتجات حسب النوع.</p><div className="grid grid-cols-2 gap-4 md:grid-cols-4">{rows.map(category=><Link key={category.id} href={`/products?category=${encodeURIComponent(category.id)}`} className="border bg-white p-8 text-center transition hover:border-[#b99a62]">{category.name}</Link>)}</div>{!rows.length&&<p className="text-center text-neutral-500">لا توجد تصنيفات منشورة حالياً.</p>}</main>}
