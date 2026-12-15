@@ -63,7 +63,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: validation.message }, { status: 400 });
   }
 
-  const serviceRoleSecret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const serviceRoleSecret = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!serviceRoleSecret) {
     return NextResponse.json(
       { error: "الخدمة غير مهيأة حالياً. يرجى المحاولة لاحقاً." },
