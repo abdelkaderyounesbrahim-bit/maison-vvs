@@ -1,0 +1,10 @@
+{
+  "name": "@maison-vvs/backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    "./orders/*": "./src/orders/*.ts",
+    "./shared/*": "./src/shared/*.ts"
+  }
+}

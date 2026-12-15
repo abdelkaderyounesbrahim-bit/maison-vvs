@@ -1,0 +1,15 @@
+{
+  "name": "maison-vvs",
+  "private": true,
+  "version": "1.1.0",
+  "workspaces": ["frontend", "backend"],
+  "scripts": {
+    "dev": "npm run dev --workspace @maison-vvs/frontend",
+    "build": "npm run build --workspace @maison-vvs/frontend",
+    "start": "npm run start --workspace @maison-vvs/frontend",
+    "typecheck": "npm run typecheck --workspace @maison-vvs/frontend",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+  },
+  "engines": { "node": ">=22.6 <23", "npm": ">=10" },
+  "packageManager": "npm@10.9.2"
+}
