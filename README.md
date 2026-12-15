@@ -45,7 +45,7 @@ maison-vvs/
    ```env
    NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
    NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
-   SUPABASE_SERVICE_ROLE_KEY=YOUR_SUPABASE_SERVICE_ROLE_KEY
+   SUPABASE_SECRET_KEY=YOUR_SUPABASE_SECRET_KEY
    NEXT_PUBLIC_SITE_URL=http://localhost:3000
    ```
 
@@ -82,10 +82,10 @@ maison-vvs/
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Browser and server | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser and server | Public anon/publishable key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server only | Privileged key for order creation; never expose it to browser code |
+| `SUPABASE_SECRET_KEY` | Server only | Supabase secret API key for privileged order creation; never expose it to browser code |
 | `NEXT_PUBLIC_SITE_URL` | Deployment | Canonical website URL |
 
-Never commit `.env.local`, service-role keys, or production secrets.
+Never commit `.env.local`, Supabase secret keys, or production secrets.
 
 ## Database and storage
 
@@ -120,13 +120,13 @@ Vercel provides Continuous Deployment. Connect this GitHub repository, use `main
 1. Import the GitHub repository into Vercel.
 2. Set Root Directory to `frontend`, framework to Next.js, and enable **Include source files outside of the Root Directory**.
 3. Keep the install and build commands defined in `frontend/vercel.json`; they run from the repository root to include the sibling `backend/` and `infrastructure/` folders.
-4. Add the environment variables listed above to Vercel. Keep `SUPABASE_SERVICE_ROLE_KEY` server-only.
+4. Add the environment variables listed above to Vercel. Keep `SUPABASE_SECRET_KEY` server-only.
 5. Set `NEXT_PUBLIC_SITE_URL` to the production URL and deploy.
 
 ## Before launch
 
 - Confirm the migrations and Storage bucket exist in the production Supabase project.
 - Create the administrator and disable public sign-ups.
-- Add the service-role key to Vercel as a sensitive environment variable; do not add it to GitHub.
+- Add the Supabase secret key to Vercel as a sensitive environment variable; do not add it to GitHub.
 - Test admin login, product creation, image upload, cart updates, guest checkout, order status changes, and delivery-fee changes.
 - Check GitHub Actions and Vercel deployment logs before sharing the live URL.
