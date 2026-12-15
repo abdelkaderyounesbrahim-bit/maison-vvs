@@ -112,7 +112,8 @@ export function AdminProducts() {
     event.preventDefault();
     setBusy(true);
     setMessage("");
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const nextName = String(form.get("name") ?? "").trim();
     const nextSlug = String(form.get("slug") ?? "").trim();
     const nextPrice = Number(form.get("price"));
@@ -179,7 +180,7 @@ export function AdminProducts() {
     setMessage(followupFailed
       ? "تم إنشاء المنتج، لكن تعذر حفظ بعض الصور أو الخيارات. افتح المنتج وعدّله."
       : "تمت إضافة المنتج بنجاح.");
-    form.reset();
+    formElement.reset();
     await load();
     setBusy(false);
   }
