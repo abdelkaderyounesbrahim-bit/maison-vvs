@@ -1,0 +1,30 @@
+name: Assemble Maison VVS source
+on:
+  push:
+    branches: [main]
+    paths:
+      - "maison-vvs-archive.part21"
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore project source
+        shell: bash
+        run: |
+          set -euo pipefail
+          for index in $(seq -w 0 21); do
+            test -s "maison-vvs-archive.part${index}" || { echo "Missing archive segment ${index}"; exit 1; }
+          done
+          cat maison-vvs-archive.part?? | base64 --decode > /tmp/maison-vvs.zip
+          unzip -q /tmp/maison-vvs.zip -d /tmp/maison-vvs-source
+          test -f /tmp/maison-vvs-source/maison-vvs/package.json
+          cp -a /tmp/maison-vvs-source/maison-vvs/. .
+          rm -f maison-vvs-archive.part?? /tmp/maison-vvs.zip
+          git add -A
+          if ! git diff --cached --quiet; then
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Add Maison VVS project source"
+            git push
+          fi
