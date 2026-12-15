@@ -1,0 +1,32 @@
+create extension if not exists pgcrypto;
+create table public.admin_users(id uuid primary key references auth.users(id) on delete cascade,created_at timestamptz not null default now());
+create table public.categories(id uuid primary key default gen_random_uuid(),name text not null,slug text not null unique,image_url text,sort_order int not null default 0,is_active boolean not null default true,created_at timestamptz not null default now());
+create table public.products(id uuid primary key default gen_random_uuid(),category_id uuid references public.categories(id) on delete set null,name text not null,slug text not null unique,description text,price int not null check(price>=0),compare_at_price int check(compare_at_price is null or compare_at_price>=price),image_url text,is_featured boolean not null default false,is_active boolean not null default true,created_at timestamptz not null default now(),updated_at timestamptz not null default now());
+create table public.product_images(id uuid primary key default gen_random_uuid(),product_id uuid not null references public.products(id) on delete cascade,image_url text not null,alt_text text,sort_order int not null default 0);
+create table public.product_variants(id uuid primary key default gen_random_uuid(),product_id uuid not null references public.products(id) on delete cascade,size text,color text,is_available boolean not null default true,unique(product_id,size,color));
+create table public.orders(id uuid primary key default gen_random_uuid(),order_number bigint generated always as identity unique,customer_name text not null,phone text not null,wilaya text not null,commune text not null,address text not null,subtotal int not null check(subtotal>=0),delivery_fee int check(delivery_fee is null or delivery_fee>=0),total_amount int not null check(total_amount>=0),delivery_confirmation text not null default 'phone' check(delivery_confirmation='phone'),status text not null default 'new' check(status in ('new','confirmed','shipping','delivered','cancelled')),admin_note text,created_at timestamptz not null default now());
+create table public.order_items(id uuid primary key default gen_random_uuid(),order_id uuid not null references public.orders(id) on delete cascade,product_id uuid references public.products(id) on delete set null,product_name text not null,unit_price int not null check(unit_price>=0),quantity int not null check(quantity>0),size text,color text);
+create index products_active_idx on public.products(is_active,created_at desc);
+create index orders_created_idx on public.orders(created_at desc);
+alter table public.admin_users enable row level security;
+alter table public.categories enable row level security;
+alter table public.products enable row level security;
+alter table public.product_images enable row level security;
+alter table public.product_variants enable row level security;
+alter table public.orders enable row level security;
+alter table public.order_items enable row level security;
+create function public.is_admin() returns boolean language sql stable security definer set search_path = '' as $$ select exists(select 1 from public.admin_users where id = (select auth.uid())); $$;
+create policy "Public read active categories" on public.categories for select using(is_active);
+create policy "Admin manage categories" on public.categories for all using(public.is_admin()) with check(public.is_admin());
+create policy "Public read active products" on public.products for select using(is_active);
+create policy "Admin manage products" on public.products for all using(public.is_admin()) with check(public.is_admin());
+create policy "Public read product images" on public.product_images for select using(exists(select 1 from public.products p where p.id=product_id and p.is_active));
+create policy "Admin manage product images" on public.product_images for all using(public.is_admin()) with check(public.is_admin());
+create policy "Public read product variants" on public.product_variants for select using(exists(select 1 from public.products p where p.id=product_id and p.is_active));
+create policy "Admin manage variants" on public.product_variants for all using(public.is_admin()) with check(public.is_admin());
+create policy "Admin read orders" on public.orders for select using(public.is_admin());
+create policy "Admin update orders" on public.orders for update using(public.is_admin()) with check(public.is_admin());
+create policy "Admin read order items" on public.order_items for select using(public.is_admin());
+create policy "Admin manage order items" on public.order_items for all using(public.is_admin()) with check(public.is_admin());
+-- Public order creation must be implemented through a rate-limited server endpoint.
+-- Keep the Supabase service-role key server-only.
