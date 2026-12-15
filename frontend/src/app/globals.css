@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root{color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fbfaf7;color:#171717;font-family:Arial,Tahoma,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums}
+.container{width:min(1180px,calc(100% - 32px));margin-inline:auto}
+.gold-button{background:#b99a62;color:#171717;padding:13px 20px;border-radius:4px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.dark-button{background:#171717;color:#f7f5f0;padding:13px 20px;border-radius:4px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+@media (max-width: 767px){body{padding-bottom:56px}}
+@media print {
+  body { background:#fff !important; color:#000 !important; }
+  body * { visibility:hidden !important; }
+  .order-card, .order-card * { visibility:hidden !important; }
+  .order-card.print-target, .order-card.print-target * { visibility:visible !important; }
+  .order-card.print-target { position:absolute; inset:0 auto auto 0; width:100%; break-inside:avoid; border:1px solid #aaa !important; margin:0 !important; }
+  header, nav, footer, button, input, select { display:none !important; }
+}
